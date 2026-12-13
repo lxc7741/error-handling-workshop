@@ -63,4 +63,29 @@ TEST(ConfigLoader, HandlesInvalidValues)
     EXPECT_EQ(result.error(), ConfigError::InvalidValue);
 }
 
+TEST(ConfigLoader, RejectsEmptyTitle)
+{
+    const auto path = fixture_path("config_empty_title.txt");
+
+    ASSERT_TRUE(std::filesystem::is_regular_file(path)) << path;
+
+    const auto result = load_config(path.string());
+
+    ASSERT_FALSE(result.has_value());
+
+    EXPECT_EQ(result.error(), ConfigError::ParseError);
+}
+
+TEST(ConfigLoader, RejectsTrailingCharacters)
+{
+    const auto path = fixture_path("config_trailing_characters.txt");
+
+    ASSERT_TRUE(std::filesystem::is_regular_file(path)) << path;
+
+    const auto result = load_config(path.string());
+
+    ASSERT_FALSE(result.has_value());
+
+    EXPECT_EQ(result.error(), ConfigError::ParseError);
+}
 RESTORE_WARNINGS
