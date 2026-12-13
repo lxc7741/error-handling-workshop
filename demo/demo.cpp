@@ -1,27 +1,36 @@
 #include <print>
 #include <string>
 #include "./bad_config_loader.hpp"
-using namespace std::string_literals;
-using namespace std::string_view_literals;
 
 int main(){
     std::println("Error Handling Workshop - demo program");
 
     const std::string path = "data/config_ok.txt";
 
-    if(!load_config(path)){
-        std::println("load_config returned false.\nUsing whatever g_config was set to.");
+    const auto result = load_config(path);
+
+    if (!result.has_value()) {
+        switch (result.error()) {
+        case ConfigError::CannotOpen:
+            std::println("Cannot open config file: {}", path);
+            break;
+
+        case ConfigError::ParseError:
+            std::println("Invalid config file format: {}", path);
+            break;
+
+        case ConfigError::InvalidValue:
+            std::println("Width and height must be positive: {}", path);
+            break;
+        }
+
+        return 1;
     }
 
     std::println("Config:");
-    std::println("  width:  {}", g_config.width);
-    std::println("  height:  {}", g_config.height);
-    std::println("  title:  {}", g_config.title);    
-
-    // TODO in the workshop:
-    // - Remove g_config.
-    // - Change main() to use your new API.
-    // - Handle errors explicitly here.
+    std::println("  width:  {}", result->width);
+    std::println("  height:  {}", result->height);
+    std::println("  title:  {}", result->title);    
 
     return 0;
 }
